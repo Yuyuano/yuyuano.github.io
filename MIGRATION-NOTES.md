@@ -349,8 +349,9 @@ GitHub Pages Source 已是 **GitHub Actions**（`build_type: workflow`），推�
 ```
 
 - runner 在海外，可直连官方 `api.bgm.tv`，**没有替换 API 源**
-- `cover.mode: "local"`：封面在同步时下载到 `public/assets/anime/covers/` 随站点发布，
-  访客不用直连 `lain.bgm.tv`（该图床国内同样不可达）
+- `cover.mode: "remote"`（保持上游默认）：封面走远程直链，由访客浏览器自己向图床拉取，
+  不同步下载到站内；若国内图床不可达，可在 `bangumi.cover.mirror` 填图片反代
+  （默认已注释，保持 remote 语义不变）
 - `scripts/anime/providers/bangumi.mjs` 增加了 429/5xx 指数退避重试（最多 3 次），
   防止 runner 上偶发限流导致整页回退本地数据
 - 同步失败不会中断部署：`/anime/` 按 `fallback: local` 回退 `src/data/anime.ts`
@@ -362,3 +363,44 @@ GitHub Pages Source 已是 **GitHub Actions**（`build_type: workflow`），推�
 `.gitignore` 本来就忽略了 `src/data/anime-snapshots/*.json` 与
 `public/assets/anime/covers/*`——它们被设计成**构建期产物**，由每次部署的同步步骤生成。
 所以本地 `pnpm build` 会看到快照缺失、自动回退本地数据的警告，这是预期行为。
+
+---
+
+## 8. 修正记录：「只注释不删除」原则（2026-12-09 追加）
+
+上一轮启用项目页 / 配置 Bangumi 时，有几处把上游或旧实现**直接替换**而没有保留注释，
+违反了本文件的「不删除、只注释」原则。已全部补回为注释：
+
+| 文件 | 被覆盖的内容 | 现在的处理 |
+|---|---|---|
+| `src/config/projectsConfig.ts` | 迁移时的 `enable: false` 停用说明与 `theme` / `android` 分类 | 以注释块保留在原位 |
+| `src/data/projects.ts` | 上游示例项目 `shirone` / `folkpatch` / `kernelpatch` | 文件末尾以注释块保留（含恢复说明） |
+| `src/config/animeConfig.ts` | 上游默认 `source: { kind: "local" }` 数据源块 | 以注释块保留在现数据源下方 |
+| `src/layouts/Layout.astro` | 迁移时的 `setup()`（swup `content:replace` + `applyStoredLayoutMode`）旧实现 | 以注释块保留在 2.0.5 的 masonry 版本上方 |
+| `src/config/siteConfig.ts` | 原站点域名 `https://mikufans.yuzhiyuan.top/` | 行尾注释保留原值 |
+| `src/config/musicConfig.ts` | 旧 Meting API `meting.mysqil.com` | 行内注释保留（上一轮已做） |
+
+`src/plugins/markdown/manifest.json` 是 JSON、不能写注释，19 处 `docs` 指向被删除的示例文章，
+只能改指向现有文件；映射如下（旧 → 新）：
+
+```
+markdown-abbreviations.md  ┐
+admonitions.md             │
+markdown-enhancements.md   │
+collapse-panels.md         │
+content-annotations.md     │
+expressive-code.md         │
+markdown-fields.md         │
+guide/index.md (github-card)│
+image-grid-demo/index.md   ├─→ docs/markdown-extensions.md
+spoilers.md                │
+markdown-includes.md       │
+marker-highlights.md       │
+option-groups.md           │
+steps.md                   ┘
+audio-reader.md            ──→ src/content/posts/video.md
+math (guide/index.md, markdown.md) ──→ src/content/posts/markdown-tutorial.md
+mermaid (guide/index.md)   ──→ src/content/posts/markdown-mermaid.md
+```
+
+以后做任何改动都按此原则：删之前先注释，删不掉的（如 CNAME、JSON、二进制）在本文档登记。

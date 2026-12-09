@@ -55,6 +55,14 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 		// 数据只通过显式命令 `pnpm.cmd anime:sync --provider bangumi` 生成快照。
 		fetchOnDev: false,
 	},
+	// ── 上游默认数据源（迁移时改为上面的 Bangumi 快照源，按「只注释不删除」原则保留）──
+	// /** 主数据源选择 */
+	// source: {
+	// 	kind: "local",
+	// 	// provider: "bangumi",
+	// 	// file: "bangumi.json",
+	// 	// fetchOnDev: true,
+	// },
 
 	/** 异常降级策略（快照丢失或解析失败时回退本地数据） */
 	fallback: {
@@ -70,11 +78,12 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 			// 注意：api.bgm.tv 在国内网络不可达，本地同步需要代理；
 			// 部署工作流（.github/workflows/deploy.yml）会在 GitHub runner 上抓取，
 			// runner 不受网络限制，因此线上番剧数据由 CI 同步生成。
-			userId: "1176208",
+			userId: "1176208", // 原值 ""（留空 = 未配置、同步能力自动禁用）
 			cover: {
-				// local：同步时把封面下载到 public/assets/anime/covers 随站点一起发布，
-				// 访客无需直连 lain.bgm.tv（该图床在国内同样不可达）
-				mode: "local",
+				mode: "remote", // "remote" 远程直链（默认，bgm.tv 无防盗链）| "local" 站内下载缓存 | "none"
+				// 说明：保持 remote，由访客浏览器直接向图床拉取封面；不同步下载到站内。
+				// 如需国内可用的封面镜像，取消下面一行注释（反代 lain.bgm.tv 的路径结构）：
+				// mirror: "https://bgmimg.anibt.net/",
 			},
 			request: {
 				pageSize: 50,
@@ -83,7 +92,7 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 			},
 		},
 		bilibili: {
-			enable: false,
+			enable: false, // 原值 enable: true（迁移时停用，保留备查）
 			vmid: "1858221327", // 你的 B 站公开 UID（保留备查：如需改回 B 站源，把 enable 改为 true 并把 source 切到 bilibili）
 			sessdataEnv: "BILI_SESSDATA",
 			cover: {

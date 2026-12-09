@@ -11,6 +11,7 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  */
 export const siteConfig: SiteConfig = withUserConfig("site", {
 	site: "https://mikufans.yuzhiyuan.xyz/",
+	// 原值 "https://mikufans.yuzhiyuan.top/"（.top 已无 DNS 解析，按「只注释不删除」保留）
 	base: "/",
 	title: "遇缘",
 	subtitle: "遇缘的博客",

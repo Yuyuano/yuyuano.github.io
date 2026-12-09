@@ -14,8 +14,25 @@ import { withUserConfig } from "../utils/config-overlay.ts";
 export const projectsConfig: ProjectsConfig = withUserConfig("projects", {
 	// 已启用：数据来自 https://github.com/Yuyuano 的公开仓库（见 src/data/projects.ts）
 	enable: true,
+	// ── 迁移时的停用状态（按「只注释不删除」原则保留）──
+	// // 迁移时停用：Shirone 示例数据（原 projects.ts 也是模板数据，没有真实项目）。
+	// // 需要启用时把下面这行改回 enable: true 即可，导航入口会自动恢复。
+	// enable: false, // 原值 enable: true
 	title: "$t:projects",
 	description: "$t:projectsBanner",
+	// ── 上游示例分类（原先只服务于示例项目，按「只注释不删除」原则保留）──
+	// categories: [
+	// 	{
+	// 		key: "theme",
+	// 		label: "Theme",
+	// 		icon: "material-symbols:palette-outline-rounded",
+	// 	},
+	// 	{
+	// 		key: "android",
+	// 		label: "Android",
+	// 		icon: "material-symbols:android-rounded",
+	// 	},
+	// ],
 	categories: [
 		{
 			key: "desktop",

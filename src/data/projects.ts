@@ -110,3 +110,47 @@ export const projectsData: ProjectItem[] = [
 export function getProjectsList(): ProjectItem[] {
 	return projectsData;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 上游 Shirone 示例项目数据（启用博主真实项目后，按「只注释不删除」原则保留）
+// 想恢复示例数据：把下面整段取消注释，并把 projectsConfig.categories 换回
+// theme / android 两个分类即可。
+// ─────────────────────────────────────────────────────────────────────────────
+// export const demoProjectsData: ProjectItem[] = [
+// 	{
+// 		key: "shirone",
+// 		title: "Shirone",
+// 		summary:
+// 			"An Astro blog theme shaped around an M3E component system, expressive content, and resilient client navigation.",
+// 		category: "theme",
+// 		phase: "building",
+// 		technologies: ["Astro", "Svelte", "TypeScript", "Tailwind CSS"],
+// 		icon: "material-symbols:deployed-code-outline-rounded",
+// 		cover: "/assets/projects/shirone.webp",
+// 		coverAlt: "Shirone theme homepage preview",
+// 		featured: true,
+// 		repository: "https://github.com/LyraVoid/Shirone",
+// 		year: "2026",
+// 	},
+// 	{
+// 		key: "folkpatch",
+// 		title: "FolkPatch",
+// 		summary: "A kernel-level root solution for Android, built on APatch.",
+// 		category: "android",
+// 		phase: "building",
+// 		technologies: ["Kotlin", "APatch", "Android"],
+// 		icon: "material-symbols:terminal-rounded",
+// 		repository: "https://github.com/LyraVoid/FolkPatch",
+// 	},
+// 	{
+// 		key: "kernelpatch",
+// 		title: "KernelPatch",
+// 		summary:
+// 			"A kernel patch framework that powers APatch-style root on Android by loading code into the running kernel.",
+// 		category: "android",
+// 		phase: "shipped",
+// 		technologies: ["C", "Linux Kernel", "Android"],
+// 		icon: "material-symbols:extension-outline-rounded",
+// 		repository: "https://github.com/lyravoid/KernelPatch",
+// 	},
+// ];

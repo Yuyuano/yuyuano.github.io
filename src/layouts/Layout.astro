@@ -440,6 +440,17 @@ import { packMasonry, setupMasonry } from "../utils/masonry";
 
 bindFancyboxRuntime();
 
+// ── 迁移时的旧实现（上游 2.0.5 的 masonry 版本已取代它，按「只注释不删除」原则保留）──
+// const setup = () => {
+// 	// window.swup 在 global.d.ts 中声明为可选（swup?: Swup），函数体内无法借用外部的
+// 	// `if (window.swup)` 收窄，因此这里用可选链，与同文件其它调用点保持一致。
+// 	window.swup?.hooks.on("content:replace", () => {
+// 		applyStoredLayoutMode(document.getElementById("post-list"));
+// 	});
+// };
+// if (window.swup) setup();
+// else document.addEventListener("swup:enable", setup);
+
 let disconnectPostList: (() => void) | undefined;
 const syncPostList = () => {
 	disconnectPostList?.();
