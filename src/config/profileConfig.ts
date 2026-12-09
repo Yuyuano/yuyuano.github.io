@@ -12,12 +12,12 @@ export const profileConfig: ProfileConfig = withUserConfig("profile", {
 	links: [
 		{
 			name: "Bilibili",
-			icon: "fa6-brands:bilibili", // Visit https://icones.js.org/ for icon codes
+			icon: "fa7-brands:bilibili", // Visit https://icones.js.org/ for icon codes
 			url: "https://space.bilibili.com/1858221327",
 		},
 		{
 			name: "GitHub",
-			icon: "fa6-brands:github",
+			icon: "fa7-brands:github",
 			url: "https://github.com/Yuyuano",
 		},
 		// ── 以下是 Shirone 上游的原始示例链接（迁移时被上面两个替换，保留备查）──

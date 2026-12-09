@@ -131,14 +131,14 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	GitHub: {
 		name: "GitHub",
 		url: "https://github.com/Yuyuano",
-		icon: "fa6-brands:github",
+		icon: "fa7-brands:github",
 		external: true,
 		pageKey: "github",
 	},
 	Bilibili: {
 		name: "Bilibili",
 		url: "https://space.bilibili.com/1858221327",
-		icon: "fa6-brands:bilibili",
+		icon: "fa7-brands:bilibili",
 		external: true,
 		pageKey: "bilibili",
 	},

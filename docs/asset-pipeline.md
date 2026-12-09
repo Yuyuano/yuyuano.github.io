@@ -12,7 +12,7 @@
 | `src/assets/` | 受 Astro/Vite 管理的原始资产，如 banner、头像、文章封面和本地音乐封面 | 提交原始文件 | 通过 import、`resolveImageAsset()` 或 `astro:assets` 引用 |
 | `public/images/` | 必须保留稳定公开 URL 的原始内容，如动态原图 | 提交原始文件 | 可以直接引用 `/images/...` |
 | `public/assets/<domain>/` | 可重复生成的派生文件，如动态响应式缩略图 | 忽略生成文件，只提交 `.gitkeep` | 可以引用稳定的派生 URL |
-| `src/generated/` | 构建前生成、参与编译的源码数据，如本地图标集合 | 按具体生成器约定提交 | 只能由代码导入，不能作为公开 URL |
+| `src/generated/` | 构建前生成、参与编译的源码数据（目前没有生成器使用；图标集合已改为虚拟模块） | 按具体生成器约定提交 | 只能由代码导入，不能作为公开 URL |
 | `.astro/`、`dist/`、`artifacts/` | 框架缓存、最终构建产物和本地审计报告 | 全部忽略 | 禁止写入配置或内容数据 |
 
 生成文件必须满足以下约束：
@@ -24,12 +24,10 @@
 
 当前命令：
 
-```powershell
-pnpm.cmd icons:generate
-pnpm.cmd images:generate
-```
+图标集合与说说缩略图都已改为自动生成，不再需要手动命令：
 
-`pnpm.cmd dev` 与 `pnpm.cmd build` 已包含这两个步骤。
+- 图标集合在 `buildStart` 重算（`dev` / `build` / `sync` 都覆盖），dev 期间新建、修改或删除文件都会触发重算。
+- 缩略图在 `buildStart` 重算（`dev` / `build` 覆盖），dev 期间新增图片也会触发 HMR 重算。
 
 ---
 
@@ -69,7 +67,7 @@ Astro 图片优化有两类输入，不能混为一谈：
 - 卡片网格和缩略图条读取 `thumbnailSrc` / `thumbnailSrcset`；
 - 查看器舞台和 Fancybox 始终读取原始 `src`。
 
-这能降低列表流量，同时避免“优化”后灯箱只能看到低清图。新增动态原图后运行 `pnpm.cmd images:generate`；生成器会在 `public/assets/moments/thumbnails/` 创建 `192/384/640` 宽度的 WebP，并清理孤立文件。
+这能降低列表流量，同时避免“优化”后灯箱只能看到低清图。新增动态原图后无需手动操作：生成器在每次构建时于 `public/assets/moments/thumbnails/` 创建 `192/384/640` 宽度的 WebP，并清理孤立文件。它按源图内容哈希判断新鲜度，因此未变更时是空操作。
 
 ### 3.3 本地音乐封面
 
@@ -81,13 +79,13 @@ Astro 图片优化有两类输入，不能混为一谈：
 
 ## 4. 图标的 SSR 与离线边界
 
-图标按渲染生命周期选择实现：
+图标统一走 `atoms/display/Icon.svelte`，不按渲染生命周期分叉：
 
-- Astro 纯 SSR 路径使用 `astro-icon`，直接输出 SVG，保证无 JavaScript时也可见。
-- 需要水合的 Svelte 组件使用 `src/components/atoms/display/Icon.svelte`；它只消费 `src/generated/local-icon-collections.ts` 中的本地集合。
+- 它在构建期从虚拟模块 `virtual:shirone-icons`（摇树后的本地集合）输出内联服务端 SVG，无论页面有没有 hydration 岛，HTML 里都有成品图标。
+- 裸名（无 `prefix:`）指向项目自己的 `src/icons/*.svg`，由该组件回退 `local:` 前缀，调用方无需关心。
 - 禁止业务组件直接导入在线 Iconify 组件，避免首屏访问 Iconify API，也避免 SSR 阶段输出空图标。
 
-`scripts/icons/generate-local-icons.mjs` 会扫描项目实际使用的图标名，从已安装的 `@iconify-json/*` 集合生成最小本地数据。新增图标后应执行 `pnpm.cmd icons:generate`，并确认图标名确实存在；不存在的 Material Symbols 名称不会因为本地化而自动修复。
+`src/integration/vite/icon/collections.ts` 会扫描项目实际使用的图标名，从已安装的 `@iconify-json/*` 集合生成最小本地数据，由 `src/integration/vite/icon/regeneration.ts` 以虚拟模块 `virtual:shirone-icons` 提供，不写入磁盘，源码模式与 npm 包模式走同一条路径。无需手动命令；但**图标名拼错不会自动修复**——未知图标名只会输出一条警告（指出图标名和所在文件）并被跳过，该图标渲染为空，构建不会失败。
 
 图标回归至少应覆盖：
 
@@ -115,8 +113,6 @@ Astro 图片优化有两类输入，不能混为一谈：
 涉及本地资产或响应式媒体时，按风险运行：
 
 ```powershell
-pnpm.cmd icons:generate
-pnpm.cmd images:generate
 npx.cmd astro check
 pnpm.cmd build
 ```

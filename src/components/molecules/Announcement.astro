@@ -1,5 +1,5 @@
 ---
-import { Icon } from "astro-icon/components";
+import Icon from "@iconify/svelte";
 import { announcementConfig } from "@/config/announcementConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -50,8 +50,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 							>
 								<span>{link.text}</span>
 								{isExternal && (
-									<Icon
-										name="material-symbols:arrow-outward-rounded"
+									<Icon icon="material-symbols:arrow-outward-rounded"
 										class="announcement-btn__icon"
 									/>
 								)}
@@ -67,7 +66,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 							aria-label={i18n(I18nKey.announcementClose)}
 							title={i18n(I18nKey.announcementClose)}
 						>
-							<Icon name="material-symbols:close-rounded" class="announcement-close-btn__icon" />
+							<Icon icon="material-symbols:close-rounded" class="announcement-close-btn__icon" />
 						</button>
 					)}
 				</div>
@@ -137,6 +136,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 </style>
 
 <script>
+	import { clearPreference, readPreference, writePreference } from "@utils/preferences-storage";
 	const STORAGE_KEY_CLOSED = "announcementClosed";
 	const STORAGE_KEY_TIME = "announcementClosedTime";
 
@@ -144,7 +144,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		if (Number.isNaN(durationSeconds) || durationSeconds <= 0) {
 			return false;
 		}
-		const closedTime = localStorage.getItem(STORAGE_KEY_TIME);
+		const closedTime = readPreference(STORAGE_KEY_TIME);
 		if (!closedTime) {
 			return true;
 		}
@@ -161,8 +161,8 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
 				container.style.display = "none";
 			});
-			localStorage.setItem(STORAGE_KEY_CLOSED, "true");
-			localStorage.setItem(STORAGE_KEY_TIME, Date.now().toString());
+			writePreference(STORAGE_KEY_CLOSED, "true");
+			writePreference(STORAGE_KEY_TIME, Date.now().toString());
 		}
 	}
 
@@ -176,7 +176,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		const durationAttr = wrapper?.getAttribute("data-close-duration");
 		const durationSeconds = durationAttr ? Number.parseFloat(durationAttr) : 86400;
 
-		const isClosed = localStorage.getItem(STORAGE_KEY_CLOSED) === "true";
+		const isClosed = readPreference(STORAGE_KEY_CLOSED) === "true";
 		if (!isClosed) {
 			widgetLayouts.forEach((widget) => {
 				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
@@ -187,8 +187,8 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		}
 
 		if (isAnnouncementExpired(durationSeconds)) {
-			localStorage.removeItem(STORAGE_KEY_CLOSED);
-			localStorage.removeItem(STORAGE_KEY_TIME);
+			clearPreference(STORAGE_KEY_CLOSED);
+			clearPreference(STORAGE_KEY_TIME);
 			widgetLayouts.forEach((widget) => {
 				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
 				container.style.display = "";
