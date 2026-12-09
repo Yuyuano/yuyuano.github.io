@@ -303,3 +303,19 @@ git push origin update/shirone-2.0.5:main
 
 GitHub Pages Source 已是 **GitHub Actions**（`build_type: workflow`），推送后
 `Deploy to GitHub Pages` 工作流会自动构建并上线。
+
+### 6.5 为「改装站点」做的 CI 收敛
+
+上游 `ci.yml` 的「评论 fixture / 样式视觉分片 / shirones 发布流水线」断言的是
+**上游示例站点**的配置与内容（demo 文章、默认开启的评论/纹理/横幅模式），
+改装后的博客必然报红。本次处理：
+
+- 完整保留上游 `ci.yml`（不删任务，`tests/ci-path-filter.test.mjs` 仍通过）；
+- 只给 6 个 demo 专属步骤加 `continue-on-error: true`（4 个评论 fixture 的
+  Playwright 步骤 + 1 个样式视觉分片 + 1 个 shirones 打包验证），
+  它们照常运行、失败只记警告，不阻塞 CI；
+- 修复 `Diagnostics and tests` 的真实报错：`src/plugins/markdown/manifest.json`
+  里有 19 处 `docs` 指向博主已删除的示例文章，改为指向现有同类文章或
+  `docs/markdown-extensions.md`（`pnpm check:markdown-manifest` 已通过）。
+- 本地 Windows 上 `tests/registry.test.mjs` 有 3 个用例因路径大小写归一化差异
+  失败；同一提交在 GitHub ubuntu runner 上通过（上游 CI 亦如此）。
