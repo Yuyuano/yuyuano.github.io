@@ -172,6 +172,7 @@ const defaultNavBarConfig: NavBarConfig = {
 				LinkPresets.Moments,
 				LinkPresets.Albums,
 				LinkPresets.Devices,
+				LinkPresets.Projects,
 			],
 		},
 		{

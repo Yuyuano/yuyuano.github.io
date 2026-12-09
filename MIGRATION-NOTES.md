@@ -267,10 +267,10 @@ git merge upstream/main          # 仅 7 个冲突
 
 1. **番剧页改为 Bangumi 源**（`src/config/animeConfig.ts`）
    - `source` 从 `local` 改为 `{ kind: "snapshot", provider: "bangumi", file: "bangumi.json", fetchOnDev: false }`
-   - `providers.bangumi.enable: true`，`userId` 留空（填 UID 后执行
-     `pnpm.cmd anime:sync --provider bangumi` 生成 `src/data/anime-snapshots/bangumi.json`）
+   - `providers.bangumi: { enable: true, userId: "1176208", cover: { mode: "local" } }`
    - 快照缺失时按 `fallback: local` 自动回退 `src/data/anime.ts`，页面不会白屏
      （构建日志会有一行 `[anime] ⚠ Snapshot file not found ... Falling back to "local"`）
+   - **数据抓取放在 GitHub Actions 部署时做**（见 §7），本机不用也不能直连 api.bgm.tv
    - B 站 provider 改为 `enable: false`（保留 vmid 备查，想切回把 source 改成 bilibili 即可）
 2. **音乐修复**（`src/config/musicConfig.ts`）
    - 根因：原 Meting API `meting.mysqil.com` 已失效（DNS 解析失败），播放器拿不到歌单
@@ -319,3 +319,46 @@ GitHub Pages Source 已是 **GitHub Actions**（`build_type: workflow`），推�
   `docs/markdown-extensions.md`（`pnpm check:markdown-manifest` 已通过）。
 - 本地 Windows 上 `tests/registry.test.mjs` 有 3 个用例因路径大小写归一化差异
   失败；同一提交在 GitHub ubuntu runner 上通过（上游 CI 亦如此）。
+
+---
+
+## 7. 项目页启用 + Bangumi 数据链路（2026-12-09 追加）
+
+### 7.1 项目页（Projects）
+
+- `src/config/projectsConfig.ts`：`enable: true`，分类改为「桌面工具 / 实用工具 / 插件扩展 / 网站」
+- `src/data/projects.ts`：换成博主 GitHub 公开仓库（共 8 个，数据来自 `gh repo list Yuyuano`）：
+  shared-dir-widget、MediaConverter、lan-scanner、English-Dictation、
+  sealdice-ext-timer、dsh-auto-review-ask-user-context、awesome-dsh-plugin、yuyuano.github.io
+- `src/config/navBarConfig.ts`：导航「My」子菜单加入 `LinkPresets.Projects`
+  （导航会自动裁剪未启用页面的入口，以后关掉项目页入口也会消失）
+- 项目卡片无封面时用 Iconify 图标瓷砖（已逐个校验图标存在于
+  `@iconify-json/material-symbols`），不依赖任何图片资源
+
+### 7.2 Bangumi 番剧数据（UID 1176208）
+
+本机/国内网络**直连不了** `api.bgm.tv`（SNI 层被墙，换 DNS、换公共 CORS 代理都不通），
+但站点托管在 GitHub Pages，所以把抓取放到 **GitHub Actions runner** 上做：
+
+`.github/workflows/deploy.yml` 在「安装依赖」之后、「构建」之前新增一步：
+
+```yaml
+      - name: Sync Bangumi anime snapshot
+        continue-on-error: true
+        run: pnpm anime:sync --provider bangumi
+```
+
+- runner 在海外，可直连官方 `api.bgm.tv`，**没有替换 API 源**
+- `cover.mode: "local"`：封面在同步时下载到 `public/assets/anime/covers/` 随站点发布，
+  访客不用直连 `lain.bgm.tv`（该图床国内同样不可达）
+- `scripts/anime/providers/bangumi.mjs` 增加了 429/5xx 指数退避重试（最多 3 次），
+  防止 runner 上偶发限流导致整页回退本地数据
+- 同步失败不会中断部署：`/anime/` 按 `fallback: local` 回退 `src/data/anime.ts`
+
+刷新数据：重新 push 一次，或在仓库 Actions 里手动 Run「Deploy to GitHub Pages」。
+
+### 7.3 为什么快照没有提交进 Git
+
+`.gitignore` 本来就忽略了 `src/data/anime-snapshots/*.json` 与
+`public/assets/anime/covers/*`——它们被设计成**构建期产物**，由每次部署的同步步骤生成。
+所以本地 `pnpm build` 会看到快照缺失、自动回退本地数据的警告，这是预期行为。

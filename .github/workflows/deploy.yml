@@ -51,6 +51,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Sync Bangumi anime snapshot
+        # api.bgm.tv / lain.bgm.tv 在国内网络不可达，但 GitHub runner 可以直连。
+        # 快照与封面目录都在 .gitignore 中（构建期产物），因此每次部署时抓取一次。
+        # 失败时继续构建：/anime/ 会按 fallback 回退本地数据，不会白屏。
+        continue-on-error: true
+        run: pnpm anime:sync --provider bangumi
+
       - name: Build site
         run: pnpm build
 

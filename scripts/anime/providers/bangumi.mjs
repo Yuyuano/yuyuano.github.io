@@ -47,7 +47,10 @@ function extractStudioFromInfobox(infobox) {
 	return undefined;
 }
 
-async function fetchJson(url, timeoutMs = 15000) {
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const MAX_ATTEMPTS = 3;
+
+async function fetchJsonOnce(url, timeoutMs) {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), timeoutMs);
 	try {
@@ -59,7 +62,7 @@ async function fetchJson(url, timeoutMs = 15000) {
 			},
 		});
 		if (!res.ok) {
-			return { ok: false, status: res.status, statusText: res.statusText };
+			return { ok: false, status: res.status, statusText: res.statusText, retryAfter: res.headers.get("retry-after") };
 		}
 		const data = await res.json();
 		return { ok: true, data };
@@ -68,6 +71,24 @@ async function fetchJson(url, timeoutMs = 15000) {
 	} finally {
 		clearTimeout(timer);
 	}
+}
+
+/**
+ * GET JSON，对限流/网关类错误做指数退避重试。
+ * Bangumi 官方 API 对匿名请求有频率限制，GitHub runner 上抓取时偶发 429/503。
+ */
+async function fetchJson(url, timeoutMs = 15000) {
+	let last;
+	for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+		last = await fetchJsonOnce(url, timeoutMs);
+		if (last.ok || !RETRYABLE_STATUS.has(last.status)) return last;
+		const retryAfter = Number.parseInt(last.retryAfter ?? "", 10);
+		const wait = Number.isFinite(retryAfter) && retryAfter > 0
+			? retryAfter * 1000
+			: 800 * 2 ** attempt;
+		await delay(wait);
+	}
+	return last;
 }
 
 async function fetchSubjectDetail(subjectId) {

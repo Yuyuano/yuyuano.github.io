@@ -65,13 +65,16 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 	providers: {
 		bangumi: {
 			enable: true,
-			// 填入你的 Bangumi 数字 UID 或公开用户名，然后执行：
-			//   pnpm.cmd anime:sync --provider bangumi
-			// 生成 src/data/anime-snapshots/bangumi.json 快照；
-			// 未填写 userId 时同步能力自动禁用，页面继续使用本地数据。
-			userId: "",
+			// Bangumi 数字 UID（https://bgm.tv/user/1176208）
+			// 同步命令：pnpm.cmd anime:sync --provider bangumi
+			// 注意：api.bgm.tv 在国内网络不可达，本地同步需要代理；
+			// 部署工作流（.github/workflows/deploy.yml）会在 GitHub runner 上抓取，
+			// runner 不受网络限制，因此线上番剧数据由 CI 同步生成。
+			userId: "1176208",
 			cover: {
-				mode: "remote", // "remote" 远程直链（默认，bgm.tv 无防盗链）| "local" 站内下载缓存 | "none"
+				// local：同步时把封面下载到 public/assets/anime/covers 随站点一起发布，
+				// 访客无需直连 lain.bgm.tv（该图床在国内同样不可达）
+				mode: "local",
 			},
 			request: {
 				pageSize: 50,
