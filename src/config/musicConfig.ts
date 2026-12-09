@@ -65,8 +65,10 @@ export const musicConfig: MusicConfig = withUserConfig("music", {
 		server: "netease",
 		type: "playlist",
 		id: "7031893623",
-		// 自建 Meting API 模板（沿用原 Mizuki 的 meting_api 地址）
-		api: "https://meting.mysqil.com/api?server=:server&type=:type&id=:id&auth=:auth&r=:r",
+		// Meting API 模板：原自建地址 meting.mysqil.com 已失效（DNS 解析失败），
+		// 现改用可用的公共 Meting 实例（api.i-meto.com），保留原地址备查：
+		// api: "https://meting.mysqil.com/api?server=:server&type=:type&id=:id&auth=:auth&r=:r",
+		api: "https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&auth=:auth&r=:r",
 		// 进入视口时预取歌单元数据（仅元信息，不预取音频流）：
 		// "metadata"（取）| "none"（默认，不取；交互后才请求，卡片显示「尚未请求」占位）
 		preload: "none",

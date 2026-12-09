@@ -10,7 +10,7 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  * 类型见 src/types/config.ts。
  */
 export const siteConfig: SiteConfig = withUserConfig("site", {
-	site: "https://mikufans.yuzhiyuan.top/",
+	site: "https://mikufans.yuzhiyuan.xyz/",
 	base: "/",
 	title: "遇缘",
 	subtitle: "遇缘的博客",

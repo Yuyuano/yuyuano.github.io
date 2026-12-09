@@ -46,12 +46,14 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 	/** 页面每页条数（正整数），默认 12；省略或无效值回退 12。 */
 	pageSize: 12,
 
-	/** 主数据源选择 */
+	/** 主数据源选择：已切换为 Bangumi 追番源（快照缺失时按 fallback 回退本地数据，页面永不白屏） */
 	source: {
-		kind: "local",
-		// provider: "bangumi",
-		// file: "bangumi.json",
-		// fetchOnDev: true,
+		kind: "snapshot",
+		provider: "bangumi",
+		file: "bangumi.json",
+		// 关闭开发期实时拉取：不在构建/开发时直连 api.bgm.tv，
+		// 数据只通过显式命令 `pnpm.cmd anime:sync --provider bangumi` 生成快照。
+		fetchOnDev: false,
 	},
 
 	/** 异常降级策略（快照丢失或解析失败时回退本地数据） */
@@ -62,8 +64,12 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 	/** 外部提供方配置 */
 	providers: {
 		bangumi: {
-			enable: false,
-			userId: "", // 填入你的 Bangumi 数字 UID 或公开用户名（测试可填 "sai"）
+			enable: true,
+			// 填入你的 Bangumi 数字 UID 或公开用户名，然后执行：
+			//   pnpm.cmd anime:sync --provider bangumi
+			// 生成 src/data/anime-snapshots/bangumi.json 快照；
+			// 未填写 userId 时同步能力自动禁用，页面继续使用本地数据。
+			userId: "",
 			cover: {
 				mode: "remote", // "remote" 远程直链（默认，bgm.tv 无防盗链）| "local" 站内下载缓存 | "none"
 			},
@@ -74,8 +80,8 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 			},
 		},
 		bilibili: {
-			enable: true,
-			vmid: "1858221327", // 填入你的 B 站公开 UID
+			enable: false,
+			vmid: "1858221327", // 你的 B 站公开 UID（保留备查：如需改回 B 站源，把 enable 改为 true 并把 source 切到 bilibili）
 			sessdataEnv: "BILI_SESSDATA",
 			cover: {
 				mode: "local", // "local" 站内下载缓存（推荐）| "remote" 远程链接 | "none"

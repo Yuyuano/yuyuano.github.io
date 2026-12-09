@@ -225,3 +225,81 @@ git push --force origin master
 > 分支名：本地是 `master`。若你希望线上用 `main`，先
 > `git branch -M master main` 再推，并同步改工作流里的触发分支。
 
+
+---
+
+## 6. 升级到 Shirone 2.0.5（2026-12-09）
+
+本次把博客主题从 **Shirone 1.0.3（上游 `b7560d7`）** 升级到
+**Shirone 2.0.5（上游 `97d6280`）**，共 157 个上游提交、466 个文件变更。
+
+### 6.1 升级方式（可复现）
+
+```bash
+cd D:\blog
+git remote add upstream https://github.com/LyraVoid/Shirone.git   # 已添加
+git fetch upstream main
+
+# 迁移基线提交 b6aab4f 是「1.0.3 快照 + 博主内容」的独立根提交，
+# 为了让 3-way merge 有正确 base，用 graft 把它的父提交指到上游 1.0.3：
+git replace --graft b6aab4f b7560d7
+
+git switch -c update/shirone-2.0.5
+git merge upstream/main          # 仅 7 个冲突
+```
+
+冲突处理：
+
+| 文件 | 处理 |
+|---|---|
+| `src/layouts/Layout.astro` | 取上游 2.0.5（新版 masonry/字体就绪逻辑更完整） |
+| `src/plugins/markdown/manifest.json` | 取上游（博主旧版只是 prettier 重排，无语义改动） |
+| `src/content/posts/markdown-mermaid.md` | 保留博主自己的文章（`--ours`） |
+| `src/content/posts/collapse-panels.md` | 保持删除（上游示例文章，博主已删除） |
+| `src/config/profileConfig.ts` | 合并：保留博主的 B 站 / GitHub 链接，图标改用 `fa7-brands` |
+| `src/config/navBarConfig.ts` | 合并：保留博主导航，GitHub/Bilibili 图标改用 `fa7-brands` |
+| `src/config/commentConfig.ts` | 保留博主的 `provider: "twikoo"`（`enable: false` 不变） |
+
+> 注意：上游 2.0.5 已从 `fa6-brands` 换成 `fa7-brands`，所有自定义图标都要用
+> `fa7-brands:*`，否则构建期找不到图标。
+
+### 6.2 本次功能性修复
+
+1. **番剧页改为 Bangumi 源**（`src/config/animeConfig.ts`）
+   - `source` 从 `local` 改为 `{ kind: "snapshot", provider: "bangumi", file: "bangumi.json", fetchOnDev: false }`
+   - `providers.bangumi.enable: true`，`userId` 留空（填 UID 后执行
+     `pnpm.cmd anime:sync --provider bangumi` 生成 `src/data/anime-snapshots/bangumi.json`）
+   - 快照缺失时按 `fallback: local` 自动回退 `src/data/anime.ts`，页面不会白屏
+     （构建日志会有一行 `[anime] ⚠ Snapshot file not found ... Falling back to "local"`）
+   - B 站 provider 改为 `enable: false`（保留 vmid 备查，想切回把 source 改成 bilibili 即可）
+2. **音乐修复**（`src/config/musicConfig.ts`）
+   - 根因：原 Meting API `meting.mysqil.com` 已失效（DNS 解析失败），播放器拿不到歌单
+   - 改为可用公共实例 `https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&auth=:auth&r=:r`
+   - 歌单仍是网易云 `7031893623`；实测个别曲目（VIP/版权）会 404，属正常现象
+3. **域名统一为 `mikufans.yuzhiyuan.xyz`**
+   - `src/config/siteConfig.ts` 的 `site`、`public/CNAME` 均由 `.top` 改为 `.xyz`
+   - 原因：`.top` 已无 DNS 解析，GitHub Pages 实际绑定的是 `.xyz`
+4. **部署工作流适配新版**（`.github/workflows/deploy.yml`）
+   - Node `22` → `26.13.0`，`pnpm/action-setup` v4（写死 9.14.4）→ v6.1.0（读 `packageManager` 字段）
+   - 上游 `ci.yml` 保留不动（博主选择与上游一致）
+
+### 6.3 本机构建注意事项（jsdelivr 被墙）
+
+本机无法访问 `cdn.jsdelivr.net`（Astro 字体度量需要它），`pnpm build` 会报
+`CannotFetchFontFile`。GitHub Actions 构建不受影响。若要在本机构建，任选其一：
+
+- 开代理后再 `pnpm.cmd build`；或
+- 打本地 node_modules 补丁（零提交、重装即还原）：
+  - `node_modules/.pnpm/astro@*/node_modules/astro/dist/assets/fonts/infra/cached-font-fetcher.js`
+    里把 `cdn.jsdelivr.net` 换成 `fastly.jsdelivr.net`
+  - `node_modules/.pnpm/unifont@*/node_modules/unifont/dist/index.mjs` 同理
+
+### 6.4 推送
+
+```bash
+cd D:\blog
+git push origin update/shirone-2.0.5:main
+```
+
+GitHub Pages Source 已是 **GitHub Actions**（`build_type: workflow`），推送后
+`Deploy to GitHub Pages` 工作流会自动构建并上线。
