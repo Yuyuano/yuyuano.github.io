@@ -350,8 +350,12 @@ GitHub Pages Source 已是 **GitHub Actions**（`build_type: workflow`），推�
 
 - runner 在海外，可直连官方 `api.bgm.tv`，**没有替换 API 源**
 - `cover.mode: "remote"`（保持上游默认）：封面走远程直链，由访客浏览器自己向图床拉取，
-  不同步下载到站内；若国内图床不可达，可在 `bangumi.cover.mirror` 填图片反代
-  （默认已注释，保持 remote 语义不变）
+  不同步下载到站内
+- **已启用路径式封面镜像** `bangumi.cover.mirror: "https://bgmimg.anibt.net/"`
+  （lain.bgm.tv 的同路径反代，国内可直连）。注意主题自带的 `applyMirror()` 路径式语义是
+  「前缀 + 完整 URL」，会拼出 `https://bgmimg.anibt.net/https://lain.bgm.tv/...` 这种 404；
+  因此 `bangumi.mjs` 新增 `applyRemoteCoverMirror()`：查询式代理（mirror 含 `?`）仍走
+  `applyMirror`，路径式镜像只替换 origin、保留 path/query。旧调用以注释保留备查
 - `scripts/anime/providers/bangumi.mjs` 增加了 429/5xx 指数退避重试（最多 3 次），
   防止 runner 上偶发限流导致整页回退本地数据
 - 同步失败不会中断部署：`/anime/` 按 `fallback: local` 回退 `src/data/anime.ts`

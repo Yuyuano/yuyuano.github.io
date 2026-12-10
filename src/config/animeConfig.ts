@@ -82,8 +82,9 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 			cover: {
 				mode: "remote", // "remote" 远程直链（默认，bgm.tv 无防盗链）| "local" 站内下载缓存 | "none"
 				// 说明：保持 remote，由访客浏览器直接向图床拉取封面；不同步下载到站内。
-				// 如需国内可用的封面镜像，取消下面一行注释（反代 lain.bgm.tv 的路径结构）：
-				// mirror: "https://bgmimg.anibt.net/",
+				// 镜像：bgmimg.anibt.net 是 lain.bgm.tv 的同路径反代（国内可直连），
+				// 同步时把封面 origin 换成该镜像、保留 path/query，访客无需直连 lain.bgm.tv。
+				mirror: "https://bgmimg.anibt.net/",
 			},
 			request: {
 				pageSize: 50,

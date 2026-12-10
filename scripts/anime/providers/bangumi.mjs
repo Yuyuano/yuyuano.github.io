@@ -152,6 +152,26 @@ async function fetchCollectionType(userId, type, status, options) {
 }
 
 /**
+ * 应用 remote 封面镜像。
+ *
+ * - 查询式代理（mirror 含 "?"，如 https://wsrv.nl/?url=）：由 applyMirror 把完整 URL
+ *   作为查询参数拼在后面；
+ * - 路径式镜像（如 https://bgmimg.anibt.net/）：该站是 lain.bgm.tv 的同路径反代，
+ *   只替换 origin、保留 path/query。applyMirror 旧语义会拼出
+ *   `https://bgmimg.anibt.net/https://lain.bgm.tv/...` 这种 404 地址。
+ */
+function applyRemoteCoverMirror(coverUrl, mirror) {
+	if (!coverUrl || !mirror) return coverUrl;
+	if (mirror.includes("?")) return applyMirror(coverUrl, mirror);
+	try {
+		const parsed = new URL(coverUrl);
+		return `${mirror.replace(/\/+$/, "")}${parsed.pathname}${parsed.search}`;
+	} catch {
+		return applyMirror(coverUrl, mirror);
+	}
+}
+
+/**
  * 按封面策略处理单条封面 URL（对齐 Bilibili 的 cover 配置语义）。
  * Bangumi 默认 remote：lain.bgm.tv 无防盗链，直链可显示，快照仅存 URL 字符串。
  */
@@ -177,8 +197,10 @@ function resolveBangumiCover(coverUrl, subjectId, coverConfig) {
 		};
 	}
 
-	// remote（默认）：查询式代理原样拼接，路径式镜像补足分隔符（同 Bilibili 语义）
-	cover = applyMirror(cover, coverConfig.mirror);
+	// remote（默认）：查询式代理原样拼接；路径式镜像只替换 origin
+	// （旧行为会拼出 404 地址，原调用按「只注释不删除」原则保留在下一行注释里）
+	// cover = applyMirror(cover, coverConfig.mirror);
+	cover = applyRemoteCoverMirror(cover, coverConfig.mirror);
 	return { cover };
 }
 
